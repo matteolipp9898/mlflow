@@ -4,6 +4,8 @@ and model versions. This is a lower level API than the :py:mod:`mlflow.tracking.
 and is exposed in the :py:mod:`mlflow.tracking` module.
 """
 
+from __future__ import annotations
+
 import contextlib
 import functools
 import io
@@ -26,7 +28,6 @@ from pydantic import BaseModel
 import mlflow
 from mlflow.entities import (
     DatasetInput,
-    EvaluationDataset,
     Experiment,
     FileInfo,
     LoggedModel,
@@ -106,7 +107,6 @@ from mlflow.store.tracking import (
     SEARCH_MAX_RESULTS_DEFAULT,
     SEARCH_TRACES_DEFAULT_MAX_RESULTS,
 )
-from mlflow.tracing.client import TracingClient
 from mlflow.tracing.constant import TRACE_REQUEST_ID_PREFIX
 from mlflow.tracing.display import get_display_handler
 from mlflow.tracing.fluent import _flush_pending_async_trace_writes, start_span_no_context
@@ -151,6 +151,8 @@ if TYPE_CHECKING:
     import pandas
     import PIL
     import plotly
+
+    from mlflow.entities import EvaluationDataset
 
 
 _logger = logging.getLogger(__name__)
@@ -248,6 +250,8 @@ class MlflowClient:
         self._workspace_store_uri = workspace_utils.resolve_workspace_store_uri(
             workspace_store_uri, tracking_uri=final_tracking_uri
         )
+        from mlflow.tracing.client import TracingClient
+
         self._tracing_client = TracingClient(final_tracking_uri)
         self._workspace_client = None
 

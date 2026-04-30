@@ -8,7 +8,6 @@ from mlflow.tracing.constant import (
     TRACE_REQUEST_RESPONSE_PREVIEW_MAX_LENGTH_DBX,
     TRACE_REQUEST_RESPONSE_PREVIEW_MAX_LENGTH_OSS,
 )
-from mlflow.tracking._tracking_service.utils import get_tracking_uri
 from mlflow.utils.uri import is_databricks_uri
 
 
@@ -58,6 +57,8 @@ def _get_truncated_preview(
 
 @lru_cache(maxsize=1)
 def _get_max_length() -> int:
+    from mlflow.tracking._tracking_service.utils import get_tracking_uri
+
     tracking_uri = get_tracking_uri()
     return (
         TRACE_REQUEST_RESPONSE_PREVIEW_MAX_LENGTH_DBX

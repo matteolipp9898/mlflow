@@ -14,7 +14,11 @@ import aiohttp
 import requests
 import uvicorn
 import yaml
-from sentence_transformers import SentenceTransformer
+
+try:
+    from sentence_transformers import SentenceTransformer
+except ImportError:
+    SentenceTransformer = None
 
 import mlflow
 from mlflow.gateway import app

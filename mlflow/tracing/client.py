@@ -33,7 +33,6 @@ from mlflow.protos.databricks_pb2 import (
     NOT_FOUND,
     RESOURCE_DOES_NOT_EXIST,
 )
-from mlflow.store.artifact.artifact_repository_registry import get_artifact_repository
 from mlflow.store.entities.paged_list import PagedList
 from mlflow.store.tracking import SEARCH_TRACES_DEFAULT_MAX_RESULTS
 from mlflow.telemetry.events import LogAssessmentEvent, StartTraceEvent, TraceAttachmentsEvent
@@ -707,6 +706,8 @@ class TracingClient:
         self.store.delete_assessment(trace_id=trace_id, assessment_id=assessment_id)
 
     def _get_artifact_repo_for_trace(self, trace_info: TraceInfo):
+        from mlflow.store.artifact.artifact_repository_registry import get_artifact_repository
+
         artifact_uri = get_artifact_uri_for_trace(trace_info)
         artifact_uri = add_databricks_profile_info_to_artifact_uri(artifact_uri, self.tracking_uri)
         return get_artifact_repository(artifact_uri)

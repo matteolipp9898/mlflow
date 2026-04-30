@@ -1,26 +1,22 @@
+import importlib
 import warnings
 
 from mlflow.exceptions import MlflowException
 from mlflow.store.artifact.artifact_repo import ArtifactRepository
-from mlflow.store.artifact.azure_blob_artifact_repo import AzureBlobArtifactRepository
-from mlflow.store.artifact.azure_data_lake_artifact_repo import AzureDataLakeArtifactRepository
-from mlflow.store.artifact.b2_artifact_repo import B2ArtifactRepository
-from mlflow.store.artifact.dbfs_artifact_repo import dbfs_artifact_repo_factory
-from mlflow.store.artifact.ftp_artifact_repo import FTPArtifactRepository
-from mlflow.store.artifact.gcs_artifact_repo import GCSArtifactRepository
-from mlflow.store.artifact.hdfs_artifact_repo import HdfsArtifactRepository
-from mlflow.store.artifact.http_artifact_repo import HttpArtifactRepository
-from mlflow.store.artifact.local_artifact_repo import LocalArtifactRepository
-from mlflow.store.artifact.mlflow_artifacts_repo import MlflowArtifactsRepository
-from mlflow.store.artifact.models_artifact_repo import ModelsArtifactRepository
-from mlflow.store.artifact.r2_artifact_repo import R2ArtifactRepository
-from mlflow.store.artifact.runs_artifact_repo import RunsArtifactRepository
-from mlflow.store.artifact.s3_artifact_repo import S3ArtifactRepository
-from mlflow.store.artifact.sftp_artifact_repo import SFTPArtifactRepository
-from mlflow.store.artifact.uc_volume_artifact_repo import uc_volume_artifact_repo_factory
 from mlflow.utils.plugins import get_entry_points
 from mlflow.utils.uri import get_uri_scheme, is_uc_volumes_uri
 from mlflow.utils.workspace_context import get_request_workspace
+
+
+def _lazy_class(module_path, class_name):
+    """Return a callable that lazily imports and instantiates an artifact repo class."""
+
+    def factory(artifact_uri, tracking_uri=None, registry_uri=None):
+        mod = importlib.import_module(module_path)
+        cls = getattr(mod, class_name)
+        return cls(artifact_uri, tracking_uri=tracking_uri, registry_uri=registry_uri)
+
+    return factory
 
 
 class ArtifactRepositoryRegistry:
@@ -105,6 +101,9 @@ class ArtifactRepositoryRegistry:
 def _dbfs_artifact_repo_factory(
     artifact_uri: str, tracking_uri: str | None = None, registry_uri: str | None = None
 ) -> ArtifactRepository:
+    from mlflow.store.artifact.dbfs_artifact_repo import dbfs_artifact_repo_factory
+    from mlflow.store.artifact.uc_volume_artifact_repo import uc_volume_artifact_repo_factory
+
     return (
         uc_volume_artifact_repo_factory(artifact_uri, tracking_uri, registry_uri)
         if is_uc_volumes_uri(artifact_uri)
@@ -114,24 +113,24 @@ def _dbfs_artifact_repo_factory(
 
 _artifact_repository_registry = ArtifactRepositoryRegistry()
 
-_artifact_repository_registry.register("", LocalArtifactRepository)
-_artifact_repository_registry.register("file", LocalArtifactRepository)
-_artifact_repository_registry.register("s3", S3ArtifactRepository)
-_artifact_repository_registry.register("r2", R2ArtifactRepository)
-_artifact_repository_registry.register("b2", B2ArtifactRepository)
-_artifact_repository_registry.register("gs", GCSArtifactRepository)
-_artifact_repository_registry.register("wasbs", AzureBlobArtifactRepository)
-_artifact_repository_registry.register("ftp", FTPArtifactRepository)
-_artifact_repository_registry.register("sftp", SFTPArtifactRepository)
+_artifact_repository_registry.register("", _lazy_class("mlflow.store.artifact.local_artifact_repo", "LocalArtifactRepository"))
+_artifact_repository_registry.register("file", _lazy_class("mlflow.store.artifact.local_artifact_repo", "LocalArtifactRepository"))
+_artifact_repository_registry.register("s3", _lazy_class("mlflow.store.artifact.s3_artifact_repo", "S3ArtifactRepository"))
+_artifact_repository_registry.register("r2", _lazy_class("mlflow.store.artifact.r2_artifact_repo", "R2ArtifactRepository"))
+_artifact_repository_registry.register("b2", _lazy_class("mlflow.store.artifact.b2_artifact_repo", "B2ArtifactRepository"))
+_artifact_repository_registry.register("gs", _lazy_class("mlflow.store.artifact.gcs_artifact_repo", "GCSArtifactRepository"))
+_artifact_repository_registry.register("wasbs", _lazy_class("mlflow.store.artifact.azure_blob_artifact_repo", "AzureBlobArtifactRepository"))
+_artifact_repository_registry.register("ftp", _lazy_class("mlflow.store.artifact.ftp_artifact_repo", "FTPArtifactRepository"))
+_artifact_repository_registry.register("sftp", _lazy_class("mlflow.store.artifact.sftp_artifact_repo", "SFTPArtifactRepository"))
 _artifact_repository_registry.register("dbfs", _dbfs_artifact_repo_factory)
-_artifact_repository_registry.register("hdfs", HdfsArtifactRepository)
-_artifact_repository_registry.register("viewfs", HdfsArtifactRepository)
-_artifact_repository_registry.register("runs", RunsArtifactRepository)
-_artifact_repository_registry.register("models", ModelsArtifactRepository)
+_artifact_repository_registry.register("hdfs", _lazy_class("mlflow.store.artifact.hdfs_artifact_repo", "HdfsArtifactRepository"))
+_artifact_repository_registry.register("viewfs", _lazy_class("mlflow.store.artifact.hdfs_artifact_repo", "HdfsArtifactRepository"))
+_artifact_repository_registry.register("runs", _lazy_class("mlflow.store.artifact.runs_artifact_repo", "RunsArtifactRepository"))
+_artifact_repository_registry.register("models", _lazy_class("mlflow.store.artifact.models_artifact_repo", "ModelsArtifactRepository"))
 for scheme in ["http", "https"]:
-    _artifact_repository_registry.register(scheme, HttpArtifactRepository)
-_artifact_repository_registry.register("mlflow-artifacts", MlflowArtifactsRepository)
-_artifact_repository_registry.register("abfss", AzureDataLakeArtifactRepository)
+    _artifact_repository_registry.register(scheme, _lazy_class("mlflow.store.artifact.http_artifact_repo", "HttpArtifactRepository"))
+_artifact_repository_registry.register("mlflow-artifacts", _lazy_class("mlflow.store.artifact.mlflow_artifacts_repo", "MlflowArtifactsRepository"))
+_artifact_repository_registry.register("abfss", _lazy_class("mlflow.store.artifact.azure_data_lake_artifact_repo", "AzureDataLakeArtifactRepository"))
 
 _artifact_repository_registry.register_entrypoints()
 

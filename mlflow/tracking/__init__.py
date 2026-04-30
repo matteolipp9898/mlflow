@@ -30,10 +30,18 @@ if not IS_TRACING_SDK_ONLY:
         set_registry_uri,
     )
     from mlflow.tracking._tracking_service.utils import _get_artifact_repo
-    from mlflow.tracking.client import MlflowClient
 
     __all__ += [
         "get_registry_uri",
         "set_registry_uri",
         "MlflowClient",
     ]
+
+
+def __getattr__(name):
+    if name == "MlflowClient":
+        from mlflow.tracking.client import MlflowClient
+
+        globals()["MlflowClient"] = MlflowClient
+        return MlflowClient
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

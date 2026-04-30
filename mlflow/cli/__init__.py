@@ -13,12 +13,19 @@ from click import UsageError
 from click.core import ParameterSource
 from dotenv import load_dotenv
 
-import mlflow.db
-import mlflow.deployments.cli
-import mlflow.experiments
-import mlflow.runs
-import mlflow.store.artifact.cli
-from mlflow import ai_commands, projects, version
+with contextlib.suppress(ImportError):
+    import mlflow.db
+with contextlib.suppress(ImportError):
+    import mlflow.deployments.cli
+with contextlib.suppress(ImportError):
+    import mlflow.experiments
+with contextlib.suppress(ImportError):
+    import mlflow.runs
+with contextlib.suppress(ImportError):
+    import mlflow.store.artifact.cli
+with contextlib.suppress(ImportError):
+    from mlflow import ai_commands, projects
+from mlflow import version
 from mlflow.entities import ViewType
 from mlflow.entities.lifecycle_stage import LifecycleStage
 from mlflow.environment_variables import (
@@ -1284,38 +1291,45 @@ def doctor(mask_envs):
     mlflow.doctor(mask_envs)
 
 
-cli.add_command(mlflow.deployments.cli.commands)
-cli.add_command(mlflow.experiments.commands)
-cli.add_command(mlflow.store.artifact.cli.commands)
-cli.add_command(mlflow.runs.commands)
-cli.add_command(mlflow.db.commands)
+# Register CLI sub-commands (conditionally for removed modules)
+with contextlib.suppress(Exception):
+    cli.add_command(mlflow.deployments.cli.commands)
+with contextlib.suppress(Exception):
+    cli.add_command(mlflow.experiments.commands)
+with contextlib.suppress(Exception):
+    cli.add_command(mlflow.store.artifact.cli.commands)
+with contextlib.suppress(Exception):
+    cli.add_command(mlflow.runs.commands)
+with contextlib.suppress(Exception):
+    cli.add_command(mlflow.db.commands)
 
-from mlflow.store.fs2db.cli import migrate_filestore
-
-cli.add_command(migrate_filestore)
+with contextlib.suppress(Exception):
+    from mlflow.store.fs2db.cli import migrate_filestore
+    cli.add_command(migrate_filestore)
 
 # Add traces CLI commands
-from mlflow.cli import traces
-
-cli.add_command(traces.commands)
+with contextlib.suppress(Exception):
+    from mlflow.cli import traces
+    cli.add_command(traces.commands)
 
 # Add scorers CLI commands
-from mlflow.cli import scorers
-
-cli.add_command(scorers.commands)
+with contextlib.suppress(Exception):
+    from mlflow.cli import scorers
+    cli.add_command(scorers.commands)
 
 # Add datasets CLI commands
-from mlflow.cli import datasets
-
-cli.add_command(datasets.commands)
+with contextlib.suppress(Exception):
+    from mlflow.cli import datasets
+    cli.add_command(datasets.commands)
 
 # Add demo CLI command
-from mlflow.cli.demo import demo
-
-cli.add_command(demo)
+with contextlib.suppress(Exception):
+    from mlflow.cli.demo import demo
+    cli.add_command(demo)
 
 # Add AI commands CLI
-cli.add_command(ai_commands.commands)
+with contextlib.suppress(Exception):
+    cli.add_command(ai_commands.commands)
 
 try:
     from mlflow.mcp.cli import cli as mcp_cli

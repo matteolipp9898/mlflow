@@ -44,7 +44,6 @@ from mlflow.utils import workspace_context, workspace_utils
 from mlflow.utils.os import is_windows
 from mlflow.version import IS_TRACING_SDK_ONLY, VERSION
 
-from tests.autologging.fixtures import enable_test_mode
 from tests.helper_functions import get_safe_port
 from tests.tracing.helper import purge_traces
 
@@ -923,11 +922,9 @@ def validate_trace_finish():
 @pytest.fixture(autouse=True, scope="session")
 def enable_test_mode_by_default_for_autologging_integrations():
     """
-    Run all MLflow tests in autologging test mode, ensuring that errors in autologging patch code
-    are raised and detected. For more information about autologging test mode, see the docstring
-    for :py:func:`mlflow.utils.autologging_utils._is_testing()`.
+    Placeholder - autologging test mode removed with ML framework integrations.
     """
-    yield from enable_test_mode()
+    yield
 
 
 @pytest.fixture(autouse=not IS_TRACING_SDK_ONLY)
@@ -1076,7 +1073,6 @@ def serve_wheel(request, tmp_path_factory):
     resolve the local dev wheel.
     """
     from tests.helper_functions import get_safe_port
-    from tests.simple_repository_server import SimpleRepositoryServer
 
     if "COPILOT_AGENT_ACTION" in os.environ:
         yield  # pytest expects a generator fixture to yield
@@ -1085,6 +1081,8 @@ def serve_wheel(request, tmp_path_factory):
     if not request.config.getoption("--serve-wheel"):
         yield  # pytest expects a generator fixture to yield
         return
+
+    from tests.simple_repository_server import SimpleRepositoryServer
 
     root = tmp_path_factory.mktemp("root")
     mlflow_dir = root.joinpath("mlflow")

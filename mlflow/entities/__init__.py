@@ -197,8 +197,9 @@ def __getattr__(name):
         try:
             from mlflow.entities.evaluation_dataset import EvaluationDataset
 
+            globals()["EvaluationDataset"] = EvaluationDataset
             return EvaluationDataset
-        except ImportError:
+        except (ImportError, AttributeError):
             # EvaluationDataset requires mlflow.data which may not be available
             # in minimal installations like mlflow-tracing
             raise AttributeError(
